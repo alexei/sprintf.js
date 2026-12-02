@@ -60,6 +60,15 @@ describe('sprintfjs', function() {
         assert.equal('/<("[^"]*"|\'[^\']*\'|[^\'">])*>/', sprintf('%v', /<("[^"]*"|'[^']*'|[^'">])*>/))
     })
 
+    it('should retain the sign of negative zero for floating point placeholders', function() {
+        assert.equal('-0.00', sprintf('%+.2f', -0))
+        assert.equal('-0.0e+0', sprintf('%.1e', -0))
+        assert.equal('-0', sprintf('%.3g', -0))
+        assert.equal('-0.00', sprintf('%.2f', '-0'))
+        assert.equal('+0.00', sprintf('%+.2f', 0))
+        assert.equal('+0', sprintf('%+d', -0))
+    })
+
     it('should return formated strings for complex placeholders', function() {
         // sign
         assert.equal('2', sprintf('%d', 2))

@@ -9,6 +9,7 @@
         not_type: /[^T]/,
         not_primitive: /[^v]/,
         number: /[diefg]/,
+        float: /[efg]/,
         numeric_arg: /[bcdiefguxX]/,
         json: /[j]/,
         not_json: /[^j]/,
@@ -63,7 +64,7 @@
                 }
 
                 if (re.number.test(ph.type)) {
-                    is_positive = arg >= 0
+                    is_positive = arg >= 0 && !(re.float.test(ph.type) && 1 / Number(arg) === -Infinity)
                 }
 
                 switch (ph.type) {
