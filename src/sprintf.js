@@ -21,6 +21,15 @@
         sign: /^[+-]/
     }
 
+    // `parseInt` stringifies its argument first, so numbers which are printed in
+    // exponential notation (e.g. 5e-7 or 1e21) would be cut off at the exponent
+    function to_integer(arg) {
+        if (typeof arg === 'number' && isFinite(arg)) {
+            return arg < 0 ? Math.ceil(arg) : Math.floor(arg)
+        }
+        return parseInt(arg, 10)
+    }
+
     function sprintf(key) {
         // `arguments` is not an array, but should be fine for this call
         return sprintf_format(sprintf_parse(key), arguments)
@@ -68,14 +77,14 @@
 
                 switch (ph.type) {
                     case 'b':
-                        arg = parseInt(arg, 10).toString(2)
+                        arg = to_integer(arg).toString(2)
                         break
                     case 'c':
-                        arg = String.fromCharCode(parseInt(arg, 10))
+                        arg = String.fromCharCode(to_integer(arg))
                         break
                     case 'd':
                     case 'i':
-                        arg = parseInt(arg, 10)
+                        arg = to_integer(arg)
                         break
                     case 'j':
                         arg = JSON.stringify(arg, null, ph.width ? parseInt(ph.width) : 0)
@@ -90,7 +99,7 @@
                         arg = ph.precision ? String(Number(arg.toPrecision(ph.precision))) : parseFloat(arg)
                         break
                     case 'o':
-                        arg = (parseInt(arg, 10) >>> 0).toString(8)
+                        arg = (to_integer(arg) >>> 0).toString(8)
                         break
                     case 's':
                         arg = String(arg)
@@ -105,17 +114,17 @@
                         arg = (ph.precision ? arg.substring(0, ph.precision) : arg)
                         break
                     case 'u':
-                        arg = parseInt(arg, 10) >>> 0
+                        arg = to_integer(arg) >>> 0
                         break
                     case 'v':
                         arg = arg.valueOf()
                         arg = (ph.precision ? arg.substring(0, ph.precision) : arg)
                         break
                     case 'x':
-                        arg = (parseInt(arg, 10) >>> 0).toString(16)
+                        arg = (to_integer(arg) >>> 0).toString(16)
                         break
                     case 'X':
-                        arg = (parseInt(arg, 10) >>> 0).toString(16).toUpperCase()
+                        arg = (to_integer(arg) >>> 0).toString(16).toUpperCase()
                         break
                 }
                 if (re.json.test(ph.type)) {

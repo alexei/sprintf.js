@@ -60,6 +60,18 @@ describe('sprintfjs', function() {
         assert.equal('/<("[^"]*"|\'[^\']*\'|[^\'">])*>/', sprintf('%v', /<("[^"]*"|'[^']*'|[^'">])*>/))
     })
 
+    it('should truncate numbers in exponential notation for integer placeholders', function() {
+        assert.equal('0', sprintf('%b', 5e-7))
+        assert.equal('0', sprintf('%d', 5e-7))
+        assert.equal('0', sprintf('%i', 9.9999e-7))
+        assert.equal('0', sprintf('%o', 5e-7))
+        assert.equal('0', sprintf('%u', 5e-7))
+        assert.equal('0', sprintf('%x', 5e-7))
+        assert.equal('0', sprintf('%X', 5e-7))
+        assert.equal('2', sprintf('%d', 2.9))
+        assert.equal('-2', sprintf('%d', -2.9))
+    })
+
     it('should return formated strings for complex placeholders', function() {
         // sign
         assert.equal('2', sprintf('%d', 2))
