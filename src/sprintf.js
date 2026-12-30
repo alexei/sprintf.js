@@ -54,7 +54,7 @@
                     arg = argv[cursor++]
                 }
 
-                if (re.not_type.test(ph.type) && re.not_primitive.test(ph.type) && arg instanceof Function) {
+                if (re.not_type.test(ph.type) && re.not_primitive.test(ph.type) && typeof arg === 'function') {
                     arg = arg()
                 }
 

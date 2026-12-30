@@ -3,6 +3,7 @@
 'use strict'
 
 var assert = require('assert'),
+    vm = require('vm'),
     sprintfjs = require('../src/sprintf.js'),
     sprintf = sprintfjs.sprintf
 
@@ -108,5 +109,31 @@ describe('sprintfjs', function() {
 
     it('should return formated strings for callbacks', function() {
         assert.equal('foobar', sprintf('%s', function() { return 'foobar' }))
+    })
+
+    it('should evaluate string callbacks from another realm', function() {
+        var context = vm.createContext({calls: 0}),
+            callback = vm.runInContext('(function() { calls++; return "foobar" })', context)
+        assert.equal('foobar', sprintf('%s', callback))
+        assert.equal('  foo', sprintf('%5.3s', callback))
+        assert.equal(2, context.calls)
+    })
+
+    it('should evaluate numeric callbacks from another realm', function() {
+        var callback = vm.runInNewContext('(function() { return 42 })')
+        assert.equal('42', sprintf('%d', callback))
+        assert.equal('42.00', sprintf('%.2f', callback))
+    })
+
+    it('should evaluate foreign callbacks in named and explicit positions', function() {
+        var callback = vm.runInNewContext('(function() { return "value" })')
+        assert.equal('value', sprintf('%(item)s', {item: callback}))
+        assert.equal('value', sprintfjs.vsprintf('%2$s', ['unused', callback]))
+    })
+
+    it('should not invoke foreign callbacks for type and primitive placeholders', function() {
+        var callback = vm.runInNewContext('(function() { throw new Error("unexpected invocation") })')
+        assert.equal('function', sprintf('%T', callback))
+        assert.equal(String(callback), sprintf('%v', callback))
     })
 })
